@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Dr. El-Sayed El-Badawy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 650px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        header h1 { color: var(--primary); margin: 0; font-size: 1.5rem; letter-spacing: 0.5px; }
+        header p { color: #7f8c8d; font-size: 0.9rem; margin-top: 5px; font-weight: 500; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 20px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; }
+        .btn:hover { transform: scale(1.05); }
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 0.95rem; text-align: left; transition: 0.3s; position: relative; font-weight: 500; color: #555; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        .explanation-box { display: none; background: #e8f4f8; border-left: 4px solid var(--primary); padding: 15px; margin-top: 15px; text-align: left; border-radius: 8px; font-size: 0.9rem; line-height: 1.6; }
+        .explanation-title { font-weight: bold; color: var(--primary); margin-bottom: 5px; display: block; text-transform: uppercase; font-size: 0.8rem; }
+        .screen { display: none; animation: fadeIn 0.5s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; font-size: 0.9rem; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; flex-wrap: wrap; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.85rem; color: white; display: flex; align-items: center; gap: 8px; transition: opacity 0.3s; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+        .progress-bar { width: 100%; height: 6px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        footer { margin-top: 25px; font-size: 0.8rem; color: #aaa; border-top: 1px solid #eee; padding-top: 15px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 30px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90" alt="Icon"></div>
+        <h3>Medical Quiz Challenge</h3>
+        <p>20 Questions | 30 Sec Each</p>
+        <button class="btn" onclick="startQuiz()">Start Medical Quiz</button>
+    </div>
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color: var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div id="explanation" class="explanation-box">
+            <span class="explanation-title">💡 Explanation:</span>
+            <span id="explanation-text"></span>
+        </div>
+        <button id="next-btn" class="btn" style="display:none; margin-top:20px;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+    <div id="result-screen" class="screen">
+        <h2>Quiz Complete!</h2>
+        <div style="font-size: 3rem; font-weight: bold; color: var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; display:inline-block; margin-bottom:20px; font-weight:600;" id="rank-text">Student</div>
+        <div class="contact-card">
+            <strong>👨‍⚕️ Instructor Follow-up:</strong>
+            <p style="margin:5px 0 15px 0; color:#555;">Please send your score to Dr. El-Sayed for evaluation.</p>
+            <div style="font-weight:600; color:#333;">📱 01065615878 <br> 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Send via Telegram ✈️</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">Send via WhatsApp 💬</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Try Again 🔄</button>
+    </div>
+    <footer style="direction: ltr;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+<audio id="success-sound" src="https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg"></audio>
+<script>
+    const questions = [
+        {
+            question: "Which of the following markers is considered a phenotype marker for B lymphocytes but NOT T lymphocytes?",
+            options: ["CD3", "CD19", "CD4", "TCR"],
+            correct: 1,
+            explanation: "B lymphocytes express specific markers such as CD19 and CD21, while CD3, CD4, and TCR are markers for T cells."
+        },
+        {
+            question: "In the context of 'MHC Restriction', T lymphocytes can only recognize:",
+            options: ["Direct polysaccharides", "Lipids in their native form", "Peptide fragments of protein antigens", "Nucleic acids on APCs"],
+            correct: 2,
+            explanation: "T cells do not recognize antigens directly; they recognize only processed protein fragments (peptides) presented on MHC molecules."
+        },
+        {
+            question: "A lymphocyte that matures in the bone marrow and secretes antibodies after differentiation is called:",
+            options: ["Naive T cell", "Cytotoxic T cell", "Plasma cell", "Natural Killer cell"],
+            correct: 2,
+            explanation: "Upon stimulation by an antigen, B cells proliferate and differentiate into plasma cells, which are the antibody-secreting effector cells."
+        },
+        {
+            question: "What is the typical percentage of T lymphocytes in the total blood lymphocyte count?",
+            options: ["10-15%", "50-60%", "75-80%", "90-95%"],
+            correct: 2,
+            explanation: "T lymphocytes represent the majority of blood lymphocytes, specifically between 75-80%."
+        },
+        {
+            question: "Which T cell subset is primarily responsible for helping macrophages destroy ingested microbes?",
+            options: ["CD8+ Cytotoxic T cells", "CD4+ Helper T cells", "T regulatory cells", "NK cells"],
+            correct: 1,
+            explanation: "Helper T cells (CD4+) secrete cytokines that help in B cell antibody production and macrophage activation."
+        },
+        {
+            question: "What unique mechanism allows NK cells to destroy abnormal host cells?",
+            options: ["MHC Restriction", "Antibody-dependent cellular cytotoxicity (ADCC)", "Phagocytosis", "TCR binding"],
+            correct: 1,
+            explanation: "NK cells feature CD16 (Fc receptor for IgG), enabling them to perform Antibody-dependent cellular cytotoxicity (ADCC)."
+        },
+        {
+            question: "CD8+ T cells are restricted to recognizing peptides presented on which molecule?",
+            options: ["Class I MHC", "Class II MHC", "CD19", "BCR"],
+            correct: 0,
+            explanation: "According to the rule of MHC restriction, CD8+ cytotoxic cells recognize peptides plus Class I MHC molecules."
+        },
+        {
+            question: "Which of the following is a characteristic of Natural Killer (NK) cells?",
+            options: ["They mature in the Thymus", "They are small lymphocytes without granules", "They produce IFN-gamma to activate macrophages", "They use BCR to recognize antigens"],
+            correct: 2,
+            explanation: "NK cells are large granular lymphocytes that produce IFN-gamma to activate macrophages."
+        },
+        {
+            question: "B cells can recognize a wide variety of antigens EXCEPT:",
+            options: ["Proteins", "Polysaccharides", "Lipids", "They recognize all of the above directly"],
+            correct: 3,
+            explanation: "Unlike T cells, B cells (via BCR) can recognize proteins, polysaccharides, lipids, and nucleic acids directly."
+        },
+        {
+            question: "The process in the thymus where cells recognizing self-MHC or peptide-MHC are selected to grow is:",
+            options: ["Negative selection", "Opsonization", "Positive selection", "Chemotaxis"],
+            correct: 2,
+            explanation: "Positive selection is the process in the thymus that allows cells capable of recognizing MHC molecules to survive and grow."
+        },
+        {
+            question: "Which marker is found on the surface of B cells and acts as a receptor for the C3d complement fragment?",
+            options: ["CD19", "CD21", "CD3", "CD8"],
+            correct: 1,
+            explanation: "CD21 (also known as CR2) is a phenotype marker for B lymphocytes."
+        },
+        {
+            question: "A child with decreased T and B cell count/function suffering from recurrent infections likely has a defect in:",
+            options: ["Innate immunity only", "The adaptive immune system", "Erythropoiesis", "Platelet production"],
+            correct: 1,
+            explanation: "T and B cells are the primary mediators of adaptive (acquired) immunity."
+        },
+        {
+            question: "T-regulatory (T reg) cells are primarily known for:",
+            options: ["Killing virus-infected cells", "Producing antibodies", "Suppressing the immune response", "Activating B cells"],
+            correct: 2,
+            explanation: "T regulatory cells function to suppress the immune response to maintain balance."
+        },
+        {
+            question: "The TCR (T Cell Receptor) consists of which two polypeptide chains?",
+            options: ["Heavy and Light", "Alpha and Beta", "Gamma and Delta", "CD3 and CD4"],
+            correct: 1,
+            explanation: "The TCR consists of two polypeptide chains called alpha (α) and beta (β)."
+        },
+        {
+            question: "Which cell type is responsible for the rejection of allografts?",
+            options: ["B lymphocytes", "CD4+ Helper T cells", "CD8+ Cytotoxic T cells", "Memory B cells"],
+            correct: 2,
+            explanation: "CD8+ Cytotoxic T cells are involved in killing tumor cells, virus-infected cells, and the rejection of allografts."
+        },
+        {
+            question: "Why do lymphocytes continually recirculate through peripheral lymphoid tissues?",
+            options: ["To be destroyed", "To mature from stem cells", "To efficiently encounter antigens", "To undergo phagocytosis"],
+            correct: 2,
+            explanation: "Recirculation ensures that the limited number of naive lymphocytes can efficiently meet their specific antigen."
+        },
+        {
+            question: "Helper T cells (Th1 and Th2) are categorized based on their:",
+            options: ["MHC class binding", "Cytokine profile", "Age", "Site of maturation"],
+            correct: 1,
+            explanation: "Th1 and Th2 subsets are classified based on the specific cytokines they secrete."
+        },
+        {
+            question: "What is the primary function of Memory B cells?",
+            options: ["Immediate secretion of IgM", "Suppressing T cells", "Maintaining immunity for future antigen encounters", "Lysis of infected cells"],
+            correct: 2,
+            explanation: "Memory B cells are formed after antigen stimulation to provide a faster and stronger response upon re-exposure."
+        },
+        {
+            question: "The presence of surface Immunoglobulins (sIg) is a defining feature of:",
+            options: ["T cells", "B cells", "Macrophages", "NK cells"],
+            correct: 1,
+            explanation: "B cells use surface immunoglobulins as their antigen-specific receptors (BCR)."
+        },
+        {
+            question: "In the phenotype of T cells, which marker is always present as part of the TCR complex?",
+            options: ["CD19", "CD21", "CD3", "CD40"],
+            correct: 2,
+            explanation: "CD3 is a universal marker for T lymphocytes, physically associated with the TCR."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 30;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        currentQuestionIndex = 0;
+        score = 0;
+        loadQuestion();
+    }
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = questions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            optionsContainer.appendChild(button);
+        });
+        startTimer();
+    }
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft} Sec`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft} Sec`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = questions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = questions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            const audio = document.getElementById("success-sound");
+            audio.volume = 0.5;
+            audio.play().catch(e => console.log("Audio interaction error"));
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+        }
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+    function showExplanation() {
+        const currentQuestion = questions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        const percentage = Math.round((score / questions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        let rank = "Medical Student 📚";
+        if (percentage >= 50) rank = "GP 🩺";
+        if (percentage >= 80) rank = "Specialist 🔬";
+        if (percentage >= 95) rank = "Consultant 🏆";
+        document.getElementById('rank-text').innerText = rank;
+        const message = `Hello Dr. El-Sayed, I finished the quiz with Rank: ${rank} and Score: ${percentage}%`;
+        const encodedMsg = encodeURIComponent(message);
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+</script>
+</body>
+</html>
